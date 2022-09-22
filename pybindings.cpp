@@ -8,4 +8,42 @@ PYBIND11_MODULE(pybind11test, m) {
     m.doc() = "pybind11 example plugin"; // optional module docstring
 
     m.def("add", &add, "A function that adds two numbers", py::arg("i") = 0, py::arg("j") = 0);
+
+    py::class_<Component, std::shared_ptr<Component>> component(m, "Component");
+    component.def(py::init<const std::string&>())
+        .def("setName", &Component::setName)
+        .def("getName", &Component::getName)
+        .def("__repr__",
+            [](const Component& c)
+            {
+                return "<pybind11test.Component named '" + c.getName() + "'>";
+            });
+    
+    py::class_<ComponentDetector, std::shared_ptr<ComponentDetector>>(m, "ComponentDetector", component)
+        .def(py::init<const std::string&, std::size_t, std::size_t>())
+        .def_readwrite("width", &ComponentDetector::width)
+        .def_readwrite("height", &ComponentDetector::height)
+        .def("__repr__",
+            [](const ComponentDetector& c)
+            {
+                return "<pybind11test.ComponentDetector named '" + c.getName() + "'>";
+            });
+    
+    py::class_<ComponentLens, std::shared_ptr<ComponentLens>>(m, "ComponentLens", component)
+        .def(py::init<const std::string&, double>())
+        .def_readwrite("refractive_index", &ComponentLens::refractive_index)
+        .def("__repr__",
+            [](const ComponentDetector& c)
+            {
+                return "<pybind11test.ComponentLens named '" + c.getName() + "'>";
+            });
+    
+    py::class_<Scene>(m, "Scene")
+        .def(py::init<>())
+        .def("addComponent", &Scene::addComponent)
+        .def("getComponent", &Scene::getComponent)
+        .def("componentCount", &Scene::componentCount)
+        .def("buildAndRun", &Scene::buildAndRun)
+        .def("__repr__", &Scene::to_string);
+    
 }

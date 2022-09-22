@@ -12,3 +12,7 @@ test pybind11 installation:
 build project
 - cmake -B build -S .
 - cmake --build build
+move/copy pybind11test.???.pyd to current directory
+- mv .\build\Release\pybind11test.cp39-win_amd64.pyd .
+run test.py
+- python test.py
