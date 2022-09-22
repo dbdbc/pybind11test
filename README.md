@@ -1,3 +1,14 @@
 # pybind11test
 
 testing python bindings for c++ code
+
+## steps:
+install pybind11:
+- git submodule add -b stable https://github.com/pybind/pybind11.git  extern/pybind11
+- git submodule update --init
+test pybind11 installation:
+- cmake -S extern/pybind11 -S extern/pybind11/build
+- cmake --build extern/pybind11/build --config Release --target check
+build project
+- cmake -B build -S .
+- cmake --build build
