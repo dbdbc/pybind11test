@@ -23,6 +23,8 @@ PYBIND11_MODULE(pybind11test, m) {
         .def(py::init<const std::string&, std::size_t, std::size_t>())
         .def_readwrite("width", &ComponentDetector::width)
         .def_readwrite("height", &ComponentDetector::height)
+        .def("setPixel", &ComponentDetector::setPixel)
+        .def("getImage", &ComponentDetector::getImage)
         .def("__repr__",
             [](const ComponentDetector& c)
             {
@@ -46,4 +48,15 @@ PYBIND11_MODULE(pybind11test, m) {
         .def("buildAndRun", &Scene::buildAndRun)
         .def("__repr__", &Scene::to_string);
     
+    py::class_<Image<unsigned char>>(m, "Image_unsigned_char", py::buffer_protocol())
+        .def_buffer([](Image<unsigned char>& i) -> py::buffer_info {
+            return py::buffer_info(
+                i.data.data(),
+                sizeof(unsigned char),
+                py::format_descriptor<unsigned char>::format(),
+                2,
+                { i.width, i.height },
+                { sizeof(unsigned char) * i.height, sizeof(unsigned char) }
+            );
+        });
 }

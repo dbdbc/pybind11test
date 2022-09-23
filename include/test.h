@@ -18,18 +18,44 @@ private:
     std::string m_name;
 };
 
+template<typename T>
+class Image
+{
+public:
+    const size_t width;
+    const size_t height;
+    std::vector<T> data;
+
+public:
+    Image(size_t _width, size_t _height) : width(_width), height(_height), data(width*height, 0) {}
+};
 
 class ComponentDetector : public Component
 {
 public:
+    size_t width;
+    size_t height;
+
     ComponentDetector(const std::string& name, size_t p_width, size_t p_height)
         : Component(name)
         , width (p_width)
         , height (p_height)
+        , m_data (width, height)
     {}
 
-    size_t width;
-    size_t height;
+    void setPixel(size_t x, size_t y, unsigned char value)
+    {
+        m_data.data[x * height + y] = value;
+    }
+
+    Image<unsigned char> getImage()
+    {
+        return m_data;
+    }
+
+
+private:
+    Image<unsigned char> m_data;
 };
 
 
