@@ -2,7 +2,7 @@
 #include <memory>
 #include <vector>
 #include <iostream>
-#include <stdio.h>
+#include <exception>
 
 
 class Component
@@ -22,12 +22,16 @@ template<typename T>
 class Image
 {
 public:
-    const size_t width;
-    const size_t height;
     std::vector<T> data;
 
 public:
-    Image(size_t _width, size_t _height) : width(_width), height(_height), data(width*height, 0) {}
+    Image(size_t _width, size_t _height) : data(_width*_height, 0), m_width(_width), m_height(_height) {}
+    size_t getWidth() const { return m_width; }
+    size_t getHeight() const { return m_height; }
+
+private:
+    size_t m_width;
+    size_t m_height;
 };
 
 class ComponentDetector : public Component
@@ -46,6 +50,18 @@ public:
     void setPixel(size_t x, size_t y, unsigned char value)
     {
         m_data.data[x * height + y] = value;
+    }
+
+    void setImage(const Image<unsigned char>& image)
+    {
+        if (image.getHeight() == height && image.getWidth() == width)
+        {
+            m_data = image;
+        }
+        else
+        {
+            throw std::runtime_error("wrong dimensions");
+        }
     }
 
     Image<unsigned char> getImage()

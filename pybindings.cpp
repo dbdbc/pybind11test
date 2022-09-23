@@ -25,6 +25,7 @@ PYBIND11_MODULE(pybind11test, m) {
         .def_readwrite("height", &ComponentDetector::height)
         .def("setPixel", &ComponentDetector::setPixel)
         .def("getImage", &ComponentDetector::getImage)
+        .def("setImage", &ComponentDetector::setImage)
         .def("__repr__",
             [](const ComponentDetector& c)
             {
@@ -55,8 +56,22 @@ PYBIND11_MODULE(pybind11test, m) {
                 sizeof(unsigned char),
                 py::format_descriptor<unsigned char>::format(),
                 2,
-                { i.width, i.height },
-                { sizeof(unsigned char) * i.height, sizeof(unsigned char) }
+                { i.getWidth(), i.getHeight() },
+                { sizeof(unsigned char) * i.getHeight(), sizeof(unsigned char) }
             );
-        });
+        })
+        .def(py::init([](py::buffer b) {
+            py::buffer_info info = b.request();
+
+            if (info.format != py::format_descriptor<unsigned char>::format())
+                throw std::runtime_error("Incompatible format: expected a uint8 array");
+            
+            if (info.ndim != 2)
+                throw std::runtime_error("Incompatible buffer dimension");
+            
+            auto img = Image<unsigned char> (info.shape[0], info.shape[1]);
+            auto bptr = reinterpret_cast<unsigned char*>(info.ptr);
+            img.data = std::vector<unsigned char>(bptr, bptr + info.size);
+            return img;
+        }));
 }
