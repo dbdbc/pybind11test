@@ -1,6 +1,7 @@
 #include "test.h"
 
 #include <pybind11/pybind11.h>
+#include <pybind11/numpy.h>
 
 namespace py = pybind11;
 
@@ -8,6 +9,15 @@ PYBIND11_MODULE(pybind11test, m) {
     m.doc() = "pybind11 example plugin"; // optional module docstring
 
     m.def("add", &add, "A function that adds two numbers", py::arg("i") = 0, py::arg("j") = 0);
+
+    m.def("get_np_array", [](double a, double b) -> py::array_t<double, 2> {
+        auto np_arr =  py::array_t<double>(2);
+        py::buffer_info buf = np_arr.request();
+        double *ptr = static_cast<double *>(buf.ptr);
+        ptr[0] = a;
+        ptr[1] = b;
+        return np_arr;
+    }, py::arg("a"), py::arg("b"));
 
     py::class_<Component, std::shared_ptr<Component>> component(m, "Component");
     component.def(py::init<const std::string&>())
