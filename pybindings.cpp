@@ -10,7 +10,7 @@ PYBIND11_MODULE(pybind11test, m) {
 
     m.def("add", &add, "A function that adds two numbers", py::arg("i") = 0, py::arg("j") = 0);
 
-    m.def("get_np_array", [](double a, double b) -> py::array_t<double, 2> {
+    m.def("get_np_array", [](double a, double b) -> py::array_t<double> {
         auto np_arr =  py::array_t<double>(2);
         py::buffer_info buf = np_arr.request();
         double *ptr = static_cast<double *>(buf.ptr);
