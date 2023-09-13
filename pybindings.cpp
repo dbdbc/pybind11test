@@ -3,12 +3,106 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/numpy.h>
 
+#include <vector>
+#include <string>
+
 namespace py = pybind11;
+
+
+struct Group {
+    int indices[5] = {1, 2, 3, 4, 5};
+};
+
+struct Group2 {
+    std::vector<int> indices = {1, 2, 3, 4, 5};
+};
+
+struct Groups {
+    Group g;
+    Group2 g2;
+};
+
+py::array_t<int> vec2py(std::vector<int>& v, py::handle base)
+{
+    // return py::array_t<int>(v.size(), v.data(), py::cast(v));
+    return py::array_t<int>(v.size(), v.data(), base);
+
+}
+
+py::array_t<int> get_indices2(Group2& g)
+{
+    return vec2py(g.indices, py::cast(g));
+}
+
+py::array_t<int> get_indices(Group& g) { 
+    return py::array_t<int>{5, g.indices, py::cast(g)}; 
+}
+
+void set_indices(Group& g, py::array_t<int> inds) {
+    py::buffer_info info = inds.request();
+    if (info.ndim != 1)
+        throw std::runtime_error("Incompatible buffer dimension");
+    if (info.shape[0] != 5)
+        throw std::runtime_error("Incompatible shape: expected (5,)");
+    int* ptr = reinterpret_cast<int*>(info.ptr);
+    for (std::size_t i = 0; i < 5; i++)
+    {
+        g.indices[i] = ptr[i];
+    }
+}
+
+std::vector<int> py2vec(py::array_t<int> inds)
+{
+    py::buffer_info info = inds.request();
+    if (info.ndim != 1)
+        throw std::runtime_error("Incompatible buffer dimension");
+    int* ptr = reinterpret_cast<int*>(info.ptr);
+    std::vector<int> vec;
+    vec.reserve(info.shape[0]);
+    for (std::size_t i = 0; i < info.shape[0]; i++)
+    {
+        vec.push_back(ptr[i]);
+    }
+    return vec;
+}
+
+void set_indices2(Group2& g, py::array_t<int> inds)
+{
+    // deleting old vector this can lead to problems if it is still used in python
+    g.indices = py2vec(inds);
+}
 
 PYBIND11_MODULE(pybind11test, m) {
     m.doc() = "pybind11 example plugin"; // optional module docstring
 
+    py::class_<std::vector<int>>(m, "stdvectorint");
+
     m.def("add", &add, "A function that adds two numbers", py::arg("i") = 0, py::arg("j") = 0);
+
+    py::class_<Group2>(m, "Group2", "doc of the Group2 struct")
+        .def(py::init<>())
+        .def_property("indices", &get_indices2, &set_indices2)
+        .def("print_indices",
+            [](const Group2& g) {
+                py::print("The indices is now: ");
+                for (auto i : g.indices) py::print(i);
+            },
+            "print the content of indices");
+    
+    py::class_<Group>(m, "Group", "doc of the Group struct")
+        .def(py::init<>())
+        .def_property("indices", &get_indices, &set_indices)
+        .def("print_indices",
+            [](const Group& g) {
+                py::print("The indices is now: ");
+                for (auto i : g.indices) py::print(i);
+            },
+            "print the content of indices");
+    
+    py::class_<Groups>(m, "Groups")
+        .def(py::init<>())
+        .def_readwrite("g", &Groups::g)
+        .def_readwrite("g2", &Groups::g2);
 
     m.def("get_np_array", [](double a, double b) -> py::array_t<double> {
         auto np_arr =  py::array_t<double>(2);
