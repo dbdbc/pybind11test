@@ -1,4 +1,4 @@
-import pybind11test as pb
+import build.pybind11test as pb
 import numpy
 
 s = pb.Scene()
