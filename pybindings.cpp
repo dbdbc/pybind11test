@@ -8,6 +8,10 @@
 
 namespace py = pybind11;
 
+struct double3
+{
+    double x, y, z;
+};
 
 struct Group {
     int indices[5] = {1, 2, 3, 4, 5};
@@ -72,8 +76,38 @@ void set_indices2(Group2& g, py::array_t<int> inds)
     g.indices = py2vec(inds);
 }
 
+py::array_t<double> double3_vec_to_py_copy(const std::vector<double3>& v)
+{
+    auto arr = py::array_t<double>(std::array<size_t, 2>({v.size(), 3}), std::array<size_t, 2>({24, 8}));
+    py::buffer_info buf = arr.request();
+    double *ptr = static_cast<double *>(buf.ptr);
+    for (std::size_t i = 0; i < v.size(); i++)
+    {
+        ptr[3 * i + 0] = v[i].x;
+        ptr[3 * i + 1] = v[i].y;
+        ptr[3 * i + 2] = v[i].z;
+    }
+    return arr;
+}
+
 PYBIND11_MODULE(pybind11test, m) {
     m.doc() = "pybind11 example plugin"; // optional module docstring
+
+    m.def("optional_arg", [](std::shared_ptr<Component> p){
+        if (p == nullptr) {
+            std::cout << "None" << std::endl;
+        } else {
+            std::cout << "Some" << std::endl;
+        }
+    }, py::arg("a") = nullptr);
+
+    m.def("d3np", [](){
+        auto vec = std::vector<double3>({
+            double3 {1., 2., 3.},
+            double3 {11., 12., 13.}
+        });
+        return double3_vec_to_py_copy(vec);
+    });
 
     py::class_<std::vector<int>>(m, "stdvectorint");
 

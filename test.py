@@ -44,3 +44,6 @@ x = numpy.ones((5, 6), dtype=numpy.uint8)
 img = pb.Image_unsigned_char(x)
 d.setImage(img)
 print(numpy.array(d.getImage()))
+
+pb.optional_arg(d)
+pb.optional_arg(None)
